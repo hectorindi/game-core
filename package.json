@@ -1,0 +1,36 @@
+{
+  "name": "game-core",
+  "version": "0.0.1",
+  "main": "./dist/game-core-export.js",
+  "types": "./dist/game-core-export.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "files": [
+    "dist/",
+    "src/"
+  ],
+  "declaration": true,
+  "outDir": "./dist",
+  "keywords": [],
+  "license": "ISC",
+  "author": "piyush negi",
+  "dependencies": {
+    "@pixi/devtools": "^2.0.1",
+    "@rlx/feim": "^1.17.0",
+    "pixi-projection": "^1.0.0",
+    "pixi-spine": "^4.0.3",
+    "pixi-spine-runtime": "npm:@pixi-spine/runtime-4.1",
+    "pixi.js": "^7.4.2",
+    "@pixi/filter-color-gradient": "^5.1.1",
+    "@pixi/filter-outline": "^5.1.1",
+    "@pixi/filter-glow": "^5.2.1",
+    "soundjs": "^1.0.1",
+    "stats.js": "^0.17.0"
+  },
+  "repository": "github:company-igaming/game-core",
+  "description": "Core rendering engine",
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

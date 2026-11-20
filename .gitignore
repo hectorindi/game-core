@@ -1,0 +1,7 @@
+# Standard node/npm gitignore
+package-lock.json
+node_modules/
+#build output:
+dist/*/
+#macOS
+.DS_Store
