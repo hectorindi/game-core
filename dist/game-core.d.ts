@@ -1,11 +1,11 @@
-import { WebEngine } from './engine/WebEngine';
+import { Engine } from './engine/Engine';
 import { DeviceConfigs, OnCompleteCallback, CanvasType, UrlStubs } from './types';
 declare class GameCore {
     private _engine;
     private loadManager;
     constructor();
-    get engine(): any;
-    set engine(engine: any);
+    get engine(): Engine | null;
+    set engine(engine: Engine);
     initializeExt(configs: DeviceConfigs, classDefs: Record<string, any>, // or specific class definitions object
     canvas?: CanvasType | OnCompleteCallback | null, // handles optional overloading if canvas is skipped
     oncomplete?: OnCompleteCallback, urlParamsToStub?: UrlStubs): void;
@@ -38,7 +38,7 @@ declare class GameCore {
      * Create an instance of the relevant engine for the device being used
      * @returns {module:Titan.WebEngine} The relevant engine for device being used
      */
-    createEngine(): WebEngine;
+    createEngine(): Engine;
 }
 declare const _default: GameCore;
 export default _default;

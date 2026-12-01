@@ -20,8 +20,8 @@ import { DeviceConfigs, OnCompleteCallback, CanvasType, UrlStubs } from './types
 let GameCore_instance: GameCore | null = null;
 
 class GameCore {
-    private _engine: Engine|null = null;
-    private loadManager: LoadManager|null;
+    private _engine: Engine | null = null;
+    private loadManager: LoadManager | null;
 
     constructor() {
         if (!GameCore_instance) {
@@ -31,7 +31,7 @@ class GameCore {
         return GameCore_instance;
     }
 
-    get engine(): Engine {
+    get engine(): Engine | null {
         return this._engine;
     }
 
@@ -46,7 +46,7 @@ class GameCore {
         oncomplete?: OnCompleteCallback,
         urlParamsToStub?: UrlStubs
     ): void {
-        let config: string|null|any = null,
+        let config: string | null | any = null,
             urlVariables = [],
             GameCore = this;
         if (oncomplete instanceof Function === false &&
@@ -84,7 +84,7 @@ class GameCore {
         if (typeof config === "string") {
             config = Utils.Misc.substitute(config, urlVariables);
             // use loadmanager to load config file
-            this.loadManager.loadConfig(config,  (configJSON) => {
+            this.loadManager.loadConfig(config, (configJSON) => {
                 if (configJSON.logging !== undefined) {
                     Utils.Logger.configure(configJSON.logging);
                 }
@@ -144,83 +144,83 @@ class GameCore {
 
         this.engine.initialize(config, classDefs, canvas, urlVariables, this.loadManager)
             .then(() => {
-                this.initializeRules(this.engine.content.getProperty("rules"), () => {
-                    Core.CheckLanguage();
-                    Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
-                });
+                // this.initializeRules(this.engine.content.getProperty("rules"), () => {
+                //     Core.CheckLanguage();
+                //     Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
+                // });
             })
             .catch((error) => Utils.Logger.error("failed to create Engine"));
     }
 
     CheckLanguage() {
-        const CONTENT = this.engine.content;
-        const URL_VARS = CONTENT.getProperty("urlVariables");
+        // const CONTENT = this.engine.content;
+        // const URL_VARS = CONTENT.getProperty("urlVariables");
 
-        // Convert language using '_' as a separator to use '-' as a separator.
-        // Client config should use the '-' separator.
-        // This is here to allow operators to use the '_' separator in their URL params instead if they want.
-        if (URL_VARS["lang"].includes("_") === true) {
-            URL_VARS["lang"] = URL_VARS["lang"].replace("_", "-");
-        }
+        // // Convert language using '_' as a separator to use '-' as a separator.
+        // // Client config should use the '-' separator.
+        // // This is here to allow operators to use the '_' separator in their URL params instead if they want.
+        // if (URL_VARS["lang"].includes("_") === true) {
+        //     URL_VARS["lang"] = URL_VARS["lang"].replace("_", "-");
+        // }
 
-        // Handle optional language aliasing.
-        // Aliasing should be applied before any fallback mechanism.
-        const ALIASES = CONTENT.getProperty("languageAliases");
-        if (ALIASES != null) {
-            const ALIAS = ALIASES[URL_VARS["lang"]];
-            if (ALIAS != null) {
-                URL_VARS["lang"] = ALIAS;
-            }
-        }
+        // // Handle optional language aliasing.
+        // // Aliasing should be applied before any fallback mechanism.
+        // const ALIASES = CONTENT.getProperty("languageAliases");
+        // if (ALIASES != null) {
+        //     const ALIAS = ALIASES[URL_VARS["lang"]];
+        //     if (ALIAS != null) {
+        //         URL_VARS["lang"] = ALIAS;
+        //     }
+        // }
 
-        // Fallback mechansim for unsupported language.
-        const SUPPORTED = CONTENT.getProperty("supportedLanguages");
-        if (SUPPORTED.includes(URL_VARS["lang"]) === false) {
-            // If configured language is a locale specification (e.g. "en-GB"),
-            // fallback to the language part (e.g. "en") if that is supported.
-            const SEPARATOR_IDX = URL_VARS["lang"].indexOf("-");
-            if (SEPARATOR_IDX !== -1) {
-                const LANG = URL_VARS["lang"].slice(0, SEPARATOR_IDX);
-                if (SUPPORTED.includes(LANG) === true) {
-                    URL_VARS["lang"] = LANG;
-                    return;
-                }
-            }
+        // // Fallback mechansim for unsupported language.
+        // const SUPPORTED = CONTENT.getProperty("supportedLanguages");
+        // if (SUPPORTED.includes(URL_VARS["lang"]) === false) {
+        //     // If configured language is a locale specification (e.g. "en-GB"),
+        //     // fallback to the language part (e.g. "en") if that is supported.
+        //     const SEPARATOR_IDX = URL_VARS["lang"].indexOf("-");
+        //     if (SEPARATOR_IDX !== -1) {
+        //         const LANG = URL_VARS["lang"].slice(0, SEPARATOR_IDX);
+        //         if (SUPPORTED.includes(LANG) === true) {
+        //             URL_VARS["lang"] = LANG;
+        //             return;
+        //         }
+        //     }
 
-            // Fallback to configured default language.
-            URL_VARS["lang"] = CONTENT.getProperty("defaultLanguage");
-        }
+        //     // Fallback to configured default language.
+        //     URL_VARS["lang"] = CONTENT.getProperty("defaultLanguage");
+        // }
     }
 
     initializeRules(filepath, onComplete) {
-        let xhr: XMLHttpRequest | null = null,
-            fileJSON: any = null,
-            core = this,
-            urlVariables = null;
+        // let xhr: XMLHttpRequest | null = null,
+        //     fileJSON: any = null,
+        //     core = this,
+        //     urlVariables = null;
 
-        urlVariables = this.engine.content.getProperty("urlVariables");
+        // urlVariables = this.engine.content.getProperty("urlVariables");
 
-        filepath = Utils.Misc.substitute(filepath, urlVariables);
+        // filepath = Utils.Misc.substitute(filepath, urlVariables);
 
-        xhr = new XMLHttpRequest();
-        xhr.open("get", filepath, true);
-        xhr.addEventListener("load", function (e) {
-            fileJSON = JSON.parse(xhr.responseText);
-            if (fileJSON === undefined) {
-                Utils.Logger.error("failed to parse rules JSON: " + filepath);
-            } else {
-                // Loads default rules from the rules.json
-                for (let rule in fileJSON.default_rules) {
-                    core.engine.content.setProperty(rule, fileJSON.default_rules[rule]);
-                }
-                for (let rule in fileJSON) {
-                    core.engine.content.setProperty(rule, fileJSON[rule]);
-                }
+        // xhr = new XMLHttpRequest();
+        // xhr.open("get", filepath, true);
+        // xhr.addEventListener("load", function (e) {
+        //     fileJSON = JSON.parse(xhr.responseText);
+        //     if (fileJSON === undefined) {
+        //         Utils.Logger.error("failed to parse rules JSON: " + filepath);
+        //     } else {
+        //         // Loads default rules from the rules.json
+        //         for (let rule in fileJSON.default_rules) {
+        //             core.engine.content.setProperty(rule, fileJSON.default_rules[rule]);
+        //         }
+        //         for (let rule in fileJSON) {
+        //             core.engine.content.setProperty(rule, fileJSON[rule]);
+        //         }
 
-                onComplete.call(core);
-            }
-        });
-        xhr.send(null);
+        //         onComplete.call(core);
+        //     }
+        // });
+        // xhr.send(null);
     }
 
     /**

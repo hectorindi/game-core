@@ -1,8 +1,8 @@
 {
   "name": "game-core",
+  "main": "dist/game-core-export.js",
+  "types": "dist/game-core-export.d.ts",
   "version": "0.0.1",
-  "main": "./dist/game-core-export.js",
-  "types": "./dist/game-core-export.d.ts",
   "scripts": {
     "build": "tsc"
   },

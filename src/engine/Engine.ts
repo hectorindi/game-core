@@ -18,7 +18,7 @@ export class Engine extends EventDispatcher {
      * @returns {Boolean} True if engine was successfully created
      */
     async initialize(config, classDefs, canvas, urlVariables, loadManager) {
-        this.initializeContent(config, urlVariables);
+        //this.initializeContent(config, urlVariables);
 
         // this.videoDriver = new Video.VideoDriver();
         // var isWebGL = this.videoDriver.initialize(

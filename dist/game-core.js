@@ -1,10 +1,5 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-/*
-Copyright (C) 2026 Company iGaming - All Rights Reserved.
-Unauthorized copying of this file, and/or onward distribution via any medium is strictly prohibited.
-Proprietary and confidential
-*/
 const LoadManager_1 = require("./engine/load/LoadManager");
 const WebEngine_1 = require("./engine/WebEngine");
 const game_core_export_1 = require("./game-core-export");
@@ -122,75 +117,77 @@ class GameCore {
         // subscriber, and videoDriver.stopUpdateLoop() is the only unambiguous signal that the game
         // has stopped. Mirrors pixi-video-driver.js's __PIXI_RENDERER__ export.
         // #!if IS_DEV
-        globalThis.__IGX_ENGINE_CORE__ = this;
+        globalThis.__COMPANY_ENGINE_CORE__ = this;
         // #!endif
         this.engine.initialize(config, classDefs, canvas, urlVariables, this.loadManager)
             .then(() => {
-            this.initializeRules(this.engine.content.getProperty("rules"), () => {
-                Core.CheckLanguage();
-                Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
-            });
+            // this.initializeRules(this.engine.content.getProperty("rules"), () => {
+            //     Core.CheckLanguage();
+            //     Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
+            // });
         })
             .catch((error) => game_core_export_1.Utils.Logger.error("failed to create Engine"));
     }
     CheckLanguage() {
-        const CONTENT = this.engine.content;
-        const URL_VARS = CONTENT.getProperty("urlVariables");
-        // Convert language using '_' as a separator to use '-' as a separator.
-        // Client config should use the '-' separator.
-        // This is here to allow operators to use the '_' separator in their URL params instead if they want.
-        if (URL_VARS["lang"].includes("_") === true) {
-            URL_VARS["lang"] = URL_VARS["lang"].replace("_", "-");
-        }
-        // Handle optional language aliasing.
-        // Aliasing should be applied before any fallback mechanism.
-        const ALIASES = CONTENT.getProperty("languageAliases");
-        if (ALIASES != null) {
-            const ALIAS = ALIASES[URL_VARS["lang"]];
-            if (ALIAS != null) {
-                URL_VARS["lang"] = ALIAS;
-            }
-        }
-        // Fallback mechansim for unsupported language.
-        const SUPPORTED = CONTENT.getProperty("supportedLanguages");
-        if (SUPPORTED.includes(URL_VARS["lang"]) === false) {
-            // If configured language is a locale specification (e.g. "en-GB"),
-            // fallback to the language part (e.g. "en") if that is supported.
-            const SEPARATOR_IDX = URL_VARS["lang"].indexOf("-");
-            if (SEPARATOR_IDX !== -1) {
-                const LANG = URL_VARS["lang"].slice(0, SEPARATOR_IDX);
-                if (SUPPORTED.includes(LANG) === true) {
-                    URL_VARS["lang"] = LANG;
-                    return;
-                }
-            }
-            // Fallback to configured default language.
-            URL_VARS["lang"] = CONTENT.getProperty("defaultLanguage");
-        }
+        // const CONTENT = this.engine.content;
+        // const URL_VARS = CONTENT.getProperty("urlVariables");
+        // // Convert language using '_' as a separator to use '-' as a separator.
+        // // Client config should use the '-' separator.
+        // // This is here to allow operators to use the '_' separator in their URL params instead if they want.
+        // if (URL_VARS["lang"].includes("_") === true) {
+        //     URL_VARS["lang"] = URL_VARS["lang"].replace("_", "-");
+        // }
+        // // Handle optional language aliasing.
+        // // Aliasing should be applied before any fallback mechanism.
+        // const ALIASES = CONTENT.getProperty("languageAliases");
+        // if (ALIASES != null) {
+        //     const ALIAS = ALIASES[URL_VARS["lang"]];
+        //     if (ALIAS != null) {
+        //         URL_VARS["lang"] = ALIAS;
+        //     }
+        // }
+        // // Fallback mechansim for unsupported language.
+        // const SUPPORTED = CONTENT.getProperty("supportedLanguages");
+        // if (SUPPORTED.includes(URL_VARS["lang"]) === false) {
+        //     // If configured language is a locale specification (e.g. "en-GB"),
+        //     // fallback to the language part (e.g. "en") if that is supported.
+        //     const SEPARATOR_IDX = URL_VARS["lang"].indexOf("-");
+        //     if (SEPARATOR_IDX !== -1) {
+        //         const LANG = URL_VARS["lang"].slice(0, SEPARATOR_IDX);
+        //         if (SUPPORTED.includes(LANG) === true) {
+        //             URL_VARS["lang"] = LANG;
+        //             return;
+        //         }
+        //     }
+        //     // Fallback to configured default language.
+        //     URL_VARS["lang"] = CONTENT.getProperty("defaultLanguage");
+        // }
     }
     initializeRules(filepath, onComplete) {
-        let xhr = null, fileJSON = null, core = this, urlVariables = null;
-        urlVariables = this.engine.content.getProperty("urlVariables");
-        filepath = game_core_export_1.Utils.Misc.substitute(filepath, urlVariables);
-        xhr = new XMLHttpRequest();
-        xhr.open("get", filepath, true);
-        xhr.addEventListener("load", function (e) {
-            fileJSON = JSON.parse(xhr.responseText);
-            if (fileJSON === undefined) {
-                game_core_export_1.Utils.Logger.error("failed to parse rules JSON: " + filepath);
-            }
-            else {
-                // Loads default rules from the rules.json
-                for (let rule in fileJSON.default_rules) {
-                    core.engine.content.setProperty(rule, fileJSON.default_rules[rule]);
-                }
-                for (let rule in fileJSON) {
-                    core.engine.content.setProperty(rule, fileJSON[rule]);
-                }
-                onComplete.call(core);
-            }
-        });
-        xhr.send(null);
+        // let xhr: XMLHttpRequest | null = null,
+        //     fileJSON: any = null,
+        //     core = this,
+        //     urlVariables = null;
+        // urlVariables = this.engine.content.getProperty("urlVariables");
+        // filepath = Utils.Misc.substitute(filepath, urlVariables);
+        // xhr = new XMLHttpRequest();
+        // xhr.open("get", filepath, true);
+        // xhr.addEventListener("load", function (e) {
+        //     fileJSON = JSON.parse(xhr.responseText);
+        //     if (fileJSON === undefined) {
+        //         Utils.Logger.error("failed to parse rules JSON: " + filepath);
+        //     } else {
+        //         // Loads default rules from the rules.json
+        //         for (let rule in fileJSON.default_rules) {
+        //             core.engine.content.setProperty(rule, fileJSON.default_rules[rule]);
+        //         }
+        //         for (let rule in fileJSON) {
+        //             core.engine.content.setProperty(rule, fileJSON[rule]);
+        //         }
+        //         onComplete.call(core);
+        //     }
+        // });
+        // xhr.send(null);
     }
     /**
      * Store url variables in hashmap and remove them from the url
