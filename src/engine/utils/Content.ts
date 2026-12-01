@@ -47,7 +47,7 @@ export class Content {
     private contentVersion;
     private _displayOptions;
 
-    private fillWindow;
+    private fillWindow:boolean = false;
 
     get FULLSCREEN_MODE_FIT_WIDTH() {
         return "fit-width";

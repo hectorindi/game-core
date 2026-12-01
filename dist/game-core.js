@@ -1,8 +1,6 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const LoadManager_1 = require("./engine/load/LoadManager");
-const WebEngine_1 = require("./engine/WebEngine");
-const game_core_export_1 = require("./game-core-export");
+import { LoadManager } from './engine/load/LoadManager';
+import { WebEngine } from './engine/WebEngine';
+import { Utils } from './game-core-export';
 /**
  * @module GameCore
  */
@@ -40,14 +38,14 @@ class GameCore {
             oncomplete = canvas;
             canvas = null;
         }
-        this.loadManager = new LoadManager_1.LoadManager();
+        this.loadManager = new LoadManager();
         urlVariables = GameCore.processURLVariables();
         this.stubUrlVariables(urlVariables, urlParamsToStub);
-        if (game_core_export_1.Utils.Device.isMobile() === true) {
+        if (Utils.Device.isMobile() === true) {
             config = configs["mobile"];
         }
-        else if (game_core_export_1.Utils.Device.isTablet() === true) {
-            if (game_core_export_1.Utils.Device.isIPad() === true) {
+        else if (Utils.Device.isTablet() === true) {
+            if (Utils.Device.isIPad() === true) {
                 config = configs["ipad"];
                 if (config === undefined) {
                     config = configs["tablet"];
@@ -61,15 +59,15 @@ class GameCore {
             config = configs["web"];
         }
         if (config === undefined) {
-            game_core_export_1.Utils.Logger.error("failed to locate config file for current device");
+            Utils.Logger.error("failed to locate config file for current device");
             return;
         }
         if (typeof config === "string") {
-            config = game_core_export_1.Utils.Misc.substitute(config, urlVariables);
+            config = Utils.Misc.substitute(config, urlVariables);
             // use loadmanager to load config file
             this.loadManager.loadConfig(config, (configJSON) => {
                 if (configJSON.logging !== undefined) {
-                    game_core_export_1.Utils.Logger.configure(configJSON.logging);
+                    Utils.Logger.configure(configJSON.logging);
                 }
                 GameCore.initializeEngine(configJSON, urlVariables, classDefs, canvas, oncomplete);
             });
@@ -126,7 +124,7 @@ class GameCore {
             //     Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
             // });
         })
-            .catch((error) => game_core_export_1.Utils.Logger.error("failed to create Engine"));
+            .catch((error) => Utils.Logger.error("failed to create Engine"));
     }
     CheckLanguage() {
         // const CONTENT = this.engine.content;
@@ -206,8 +204,8 @@ class GameCore {
      * @returns {module:Titan.WebEngine} The relevant engine for device being used
      */
     createEngine() {
-        return new WebEngine_1.WebEngine();
+        return new WebEngine();
     }
 }
-exports.default = new GameCore();
+export default new GameCore();
 //# sourceMappingURL=game-core.js.map
