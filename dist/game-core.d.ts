@@ -33,7 +33,7 @@ declare class GameCore {
      * Store url variables in hashmap and remove them from the url
      * @returns {Hashmap[]} Key value pairs array
      */
-    processURLVariables(): never[];
+    processURLVariables(): any[];
     /**
      * Create an instance of the relevant engine for the device being used
      * @returns {module:Titan.WebEngine} The relevant engine for device being used

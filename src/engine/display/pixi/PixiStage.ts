@@ -3,8 +3,10 @@ Copyright (C) 2024 S Gaming Ltd - All Rights Reserved.
 Unauthorized copying of this file, and/or onward distribution via any medium is strictly prohibited.
 Proprietary and confidential
 */
-import DisplayObject from "./pixi-display-object";
-import Titan from "../../../core";
+import { PixiDisplayObject } from "./PixiDisplayObject";
+import { Engine } from "../../Engine";
+import { EventHandler } from "../../event/EventHandler";
+
 /**
  * @classdesc Stage
  * @constructs Stage
@@ -12,30 +14,28 @@ import Titan from "../../../core";
  * @memberOf module:Titan
  * @param {String} id
  */
-export default class PixiStage extends DisplayObject {
+export class PixiStage extends PixiDisplayObject {
+    private index = 0;
+    private view;
+    public  filepath;
     constructor(id) {
         super(id);
         this.index = 0;
-
-        this.addInitializer(this.stageInitialize);
-        this.addFormatter(this.stageFormat);
     }
 
     stageInitialize() {
-        var engine = Titan.engine;
+        this.width = Engine.content.viewportWidth;
+        this.height = Engine.content.viewportHeight;
 
-        //this.width = engine.content.viewportWidth;
-        //this.height = engine.content.viewportHeight;
-
-        //engine.addEventHandler("resize", this);
-        engine.addEventHandler("update", this);
-        //this.addEventListener("resize", this.onResize);
+        Engine.getInstance().addEventHandler("resize", this as unknown as EventHandler);
+        Engine.getInstance().addEventHandler("update", this as unknown as EventHandler);
+        this.addEventListener("resize", this.onResize);
         this.addEventListener("update", this.onUpdate);
 
-        engine.addEventHandler("onPause", this);
+        Engine.getInstance().addEventHandler("onPause", this as unknown as EventHandler);
         this.addEventListener("onPause", this.onPause);
 
-        engine.addEventHandler("onResume", this);
+        Engine.getInstance().addEventHandler("onResume", this as unknown as EventHandler);
         this.addEventListener("onResume", this.onResume);
     }
     /**
@@ -113,8 +113,7 @@ export default class PixiStage extends DisplayObject {
     }
 
     dispose() {
-        var engine = Titan.engine;
-        engine.removeEventHandler("update", this);
+        Engine.getInstance().removeEventHandler("update", this);
 
         //this.addEventListener("resize", this.onResize);
         this.removeEventListener("update", this.onUpdate);

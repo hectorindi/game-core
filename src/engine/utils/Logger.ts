@@ -1,18 +1,18 @@
 
 export class Logger {
-    private static _instance: Logger;
-    private logGeneric;
-    private logMessage;
-    private logError;
-    private logWarning;
-    private logMethod;
+    private static _instance: Logger = new Logger();
+    private logGeneric: boolean;
+    private logMessage: boolean;
+    private logError: boolean;
+    private logWarning: boolean;
+    private logMethod: string;
 
     constructor() {
-        this.logGeneric = true; // Boolean
-        this.logMessage = true; // Boolean
-        this.logError = true; // Boolean
-        this.logWarning = true; // Boolean
-        this.logMethod = this.LOG_METHOD_CONSOLE; // String
+        this.logGeneric = true;
+        this.logMessage = true;
+        this.logError = true;
+        this.logWarning = true;
+        this.logMethod = this.LOG_METHOD_CONSOLE;
         if (!Logger._instance) {
             Logger._instance = this;
         }
@@ -21,13 +21,13 @@ export class Logger {
     /**
      *  @returns {String}
      */
-    get LOG_METHOD_CONSOLE() {
+    get LOG_METHOD_CONSOLE(): string {
         return "console";
     }
     /**
      *  @returns {String}
      */
-    get LOG_METHOD_ALERT() {
+    get LOG_METHOD_ALERT(): string {
         return "alert";
     }
 
@@ -45,6 +45,8 @@ export class Logger {
         if (object.method !== undefined) {
             Logger._instance.logMethod = object.method;
         }
+        if (object.log === undefined)
+            return;
         if (object.log.generic !== undefined) {
             Logger._instance.logGeneric = object.log.generic;
         }
@@ -95,7 +97,7 @@ export class Logger {
      * @param {String} msg
      * @param {Boolean} force
      */
-    public static log(msg: string, force: boolean, consoleFunc = console.log) {
+    public static log(msg: string, force?: boolean, consoleFunc: Function = console.log) {
         if (force === true || Logger._instance.logGeneric === true) {
             switch(Logger._instance.logMethod)
             {

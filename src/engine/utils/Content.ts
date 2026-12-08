@@ -19,8 +19,11 @@ export class Content {
     private _scaleY: number  = 1.0;
     private _viewportWidth: number  = 800;
     private _viewportHeight: number  = 600;
-    private landscapeViewportWidth: number  = 800;
-    private landscapeViewportHeight: number  = 600;
+
+    public landscapeViewportWidth: number  = 800;
+    public landscapeViewportHeight: number  = 600;
+    public _clearColour = "#000";
+
     private portraitViewportWidth: number  = 800;
     private portraitViewportHeight: number  = 600;
     private _orientationSettings = { mode: "fixed", orientation: "landscape" };
@@ -31,14 +34,16 @@ export class Content {
     private _fullscreenMode: string = this.FULLSCREEN_MODE_AUTO_PREFER_HEIGHT;
     private centered = false;
     private developer = false;
-    private _clearColour = "#000";
+    
     private _elapsed = 0;
     private properties = {};
     private defaultLoad = "preload";
     private _debugDisplay = false;
     private _layoutPreference = "right";
     private _deviceType = "desktop";
-    private renderOptions = { antialias: false, transparent: false };
+
+    public renderOptions = { antialias: false, transparent: false };
+    
     //Check for value in local storage first
     private _displayCoins;
     private preLoadDelay;

@@ -4,10 +4,6 @@ Unauthorized copying of this file, and/or onward distribution via any medium is 
 Proprietary and confidential
 */
 import * as PIXI from "pixi.js";
-require("pixi-projection");
-require("pixi-spine");
-import { initDevtools } from '@pixi/devtools';
-import PixiTextureCache from "./pixi-texture-cache";
 
 /**
  * @classdesc Canvas Driver
@@ -15,10 +11,19 @@ import PixiTextureCache from "./pixi-texture-cache";
  * @extends module:Titan.VideoDriver
  * @memberOf module:Titan
  */
-export default class PixiVideoDriver {
+export class PixiVideoDriver {
+    private previous: number;
+    private ticker;
+    private isRunning: boolean = false;
+    private renderer: PIXI.Renderer;
+    private bgRenderer: PIXI.Renderer;
+    private updateFunc: Function;
+    private tickerCallback: Function;
+
+    public canvas;
+
     constructor() {
         this.previous = 0;
-        this.textureCache = new PixiTextureCache();
         this.ticker = PIXI.Ticker.shared;
         this.isRunning = false;
     }
@@ -30,41 +35,39 @@ export default class PixiVideoDriver {
      * @param {Canvas} canvas A html canvas element
      * @param {String} clearColour
      */
-    initialize(width, height, clearColour, renderOptions) {
-        if (renderOptions === undefined) {
-            renderOptions = {};
-        }
+    initialize(width: number, height: number, clearColour: string, renderOptions?: Partial<PIXI.IRendererOptionsAuto>) {
+        renderOptions = renderOptions ?? {};
         PIXI.Program.defaultFragmentPrecision = PIXI.PRECISION.HIGH
 
         // pixel ratios greater that 2 on some android devices mess up
         PIXI.settings.RESOLUTION = Math.min(window.devicePixelRatio, 2);
-        PIXI.settings.backgroundColor = clearColour;
         PIXI.Mesh.BATCHABLE_SIZE = 1000; 
 
         renderOptions.width = width;
         renderOptions.height = height;
-        this.renderer = PIXI.autoDetectRenderer(renderOptions);
+        renderOptions.backgroundColor = clearColour;
+        this.renderer = PIXI.autoDetectRenderer(renderOptions) as PIXI.Renderer;
 
         // improves text quality
-        this.renderer.roundPixels = true;
+        //this.renderer.roundPixels = true;
+        PIXI.settings.ROUND_PIXELS = true;
         this.canvas = this.renderer.view;
         this.canvas.setAttribute("id", "hyperion-canvas");
         this.canvas.setAttribute("moz-opaque", "yes");
 
         document.body.insertBefore(this.canvas, document.body.firstChild);
 
-        let gl = this.renderer.state.gl,
-            BLEND_ADD = 23;
-
-        this.renderer.state.blendModes[BLEND_ADD] = [gl.ONE, gl.ONE];
+        const gl = (this.renderer.state as any).gl;
+        const BLEND_ADD = 23;
+        (this.renderer.state as any).blendModes[BLEND_ADD] = [gl.ONE, gl.ONE];
 
         // In dev builds store renderer and stage in global this for
         // pixi devtools chrome plugin.
         // #!if IS_DEV
-        globalThis.__PIXI_STAGE__ = this.renderer.stage;
+        globalThis.__PIXI_STAGE__ = (this.renderer as any).stage;
         globalThis.__PIXI_RENDERER__ = this.renderer;
         // #!endif
-        initDevtools({ stage: this.stage, renderer: this.renderer.stage });
+        //initDevtools({ stage: this.stage, renderer: this.renderer.stage });
         return true;
     }
 

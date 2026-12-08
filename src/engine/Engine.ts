@@ -1,8 +1,91 @@
+import { AssetManager } from "./asset/AssetManager";
+import { Developer } from "./developer/Developer";
+import { StageFactory } from "./display/pixi/StageFactory";
+import { StageManager } from "./display/pixi/StageManager";
+import { FilterPool } from "./effect/FilterPool";
 import { EventDispatcher } from "./event/EventDispatcher";
+import { Content } from "./utils/Content";
+import { VersionManager } from "./version/VersionManager";
 
+import Stats from "stats.js";
+import { PixiVideoDriver } from "./video/pixi/PixiVideoDriver";
+const DEFAULT_DEBUG_SPEEDS = Object.freeze({
+    normal: 1,
+    fast: 3,
+    slow: 0.25
+});
 export class Engine extends EventDispatcher {
+
+    private static _instance: Engine;
+    private useWindowDotLocation: boolean;
+    private _paused: boolean;
+    private minFPS: number;
+    private contentVersion: string = '';
+    
+    public static assetManager: AssetManager;
+    public static videoDriver: any;
+
+    public stageFactory: StageFactory;
+    public versionManager: VersionManager;
+    
+    public static stageManager: StageManager;
+    public static isDeveloper: boolean = false;
+    public static _eventFunctionCalls: number;
+    public static orientationHandler;
+    public static content: Content = null;
+
+    private audioStore: boolean = false;
+    private gameInnerHeight: number;
+    private gameInnerHeightCheck: number;
+    private navVisible: boolean = false;
+    private connectionManager: boolean = false;
+    private htmlManager: boolean = false;
+  
+    private _objectCount: number;
+    private _maxObjects: number;
+
+    public static loadManager;
+    private _stats: Stats;
+    private objectsPanel;
+    private eventsPanel;
+    private developerContainer;
+    private filterPool:FilterPool;
+
+    // #!if IS_DEV
+    private _debugSpeedKeyHeld: number;
+    private _debugSpeeds: Object;
+    private _debugFrameTimeMultiplier: number;
+
+
     constructor() {
         super();
+        this.useWindowDotLocation = false;
+        this._paused = false;
+        this.minFPS = 5;
+        this.contentVersion = "";
+        Engine.stageManager = null;
+        this.stageFactory = null;
+        this.audioStore = null;
+        this.gameInnerHeight = 300;
+        this.gameInnerHeightCheck = 0;
+        this.navVisible = false;
+        this.connectionManager = null;
+        this.htmlManager = null;
+        
+        this._objectCount = 0;
+        this._maxObjects = 1200;
+
+        // #!if IS_DEV
+        this._debugSpeedKeyHeld = 0;
+        this._debugSpeeds = { ...DEFAULT_DEBUG_SPEEDS };
+        this._debugFrameTimeMultiplier = (this._debugSpeeds as any).normal;
+    }
+
+    public static getInstance(): Engine {
+        if (!this._instance) {
+            this._instance = new Engine();
+        }
+        return this._instance;
     }
 
     /**
@@ -20,83 +103,70 @@ export class Engine extends EventDispatcher {
     async initialize(config, classDefs, canvas, urlVariables, loadManager) {
         //this.initializeContent(config, urlVariables);
 
-        // this.videoDriver = new Video.VideoDriver();
-        // var isWebGL = this.videoDriver.initialize(
-        //     this.content.landscapeViewportWidth,
-        //     this.content.landscapeViewportHeight,
-        //     this.content.clearColour,
-        //     this.content.renderOptions
-        // );
+        Engine.videoDriver = new PixiVideoDriver();
+        var isWebGL = Engine.videoDriver.initialize(
+            Engine.content.landscapeViewportWidth,
+            Engine.content.landscapeViewportHeight,
+            (Engine.content.clearColour),
+            Engine.content.renderOptions
+        );
 
-        // if (this.content.isDeveloper()) {
-        //     new Developer();
-        //     this.isDeveloper = true;
-        //     this._stats = Stats();
-        //     this.objectsPanel = this._stats.addPanel(new Stats.Panel("Obj", "#0ff", "#002"));
-        //     this.eventsPanel = this._stats.addPanel(new Stats.Panel("Events", "#0f0", "#020"));
-        //     this._stats.showPanel(0);
-        //     document.body.appendChild(this._stats.dom);
-        //     this.developerContainer = document.createElement("div");
-        //     this.developerContainer.classList.add("developmentStats");
-        //     document.body.appendChild(this.developerContainer);
-        // }
+        if (Engine.content.isDeveloper()) {
+            new Developer();
+            Engine.isDeveloper = true;
+            this._stats = Stats();
+            this.objectsPanel = this._stats.addPanel(new Stats.Panel("Obj", "#0ff", "#002"));
+            this.eventsPanel = this._stats.addPanel(new Stats.Panel("Events", "#0f0", "#020"));
+            this._stats.showPanel(0);
+            document.body.appendChild(this._stats.dom);
+            this.developerContainer = document.createElement("div");
+            this.developerContainer.classList.add("developmentStats");
+            document.body.appendChild(this.developerContainer);
+        }
 
-        // if (isWebGL === false) {
-        //     this.onWebGLAlert(urlVariables.lang);
-        //     return Promise.reject();
-        // }
+        if (isWebGL === false) {
+            this.onWebGLAlert(urlVariables.lang);
+            return Promise.reject();
+        }
 
-        // this.initializeEventListeners(this.videoDriver.canvas);
+        this.initializeEventListeners(Engine.videoDriver.canvas);
 
-        // this.assetManager = new AssetManager();
-        // this.filterPool = new FilterPool();
+        Engine.assetManager = new AssetManager();
+        this.filterPool = new FilterPool();
 
-        // this.loadManager = loadManager;
+        Engine.loadManager = loadManager;
 
-        // this.stageManager = new StageManager();
+        Engine.stageManager = new StageManager();
 
-        // this.stageFactory = new StageFactory();
-        // this.stageFactory.initialize(this.stageManager);
+        this.stageFactory = new StageFactory();
+        this.stageFactory.initialize(Engine.stageManager);
 
-        // this.stageFactory.registerClasses(classDefs);
-
-        // this.versionManager = new VersionManager();
-        // this.versionManager.storeVersions(classDefs);
-
-        // this.audioStore = new AudioStore();
-
-        // this.connectionManager = new ConnectionManager();
-
-        // this.gameWrapper = new GameWrapper();
-        // await this.gameWrapper.initialize(urlVariables.wrapper ?? urlVariables.operator);
-
-        // if (this.content.isDeveloper()) {
-        //     this.videoDriver.startUpdateLoop(this.DeveloperUpdate.bind(this));
-        // } else {
-        //     this.videoDriver.startUpdateLoop(this.update.bind(this));
-        // }
-
-        // this.orientationHandler = new OrientationHandler();
-        // this.orientationHandler.initialize(
-        //     this.content.orientationSettings.mode,
-        //     this.content.orientationSettings.orientation
-        // );
-
-        // this.handleOrientationChangeEvent();
-
-        // this.addEventHandler("initialized", this);
-        // this.addEventListener("initialized", this.initializeInputListeners);
-    
-        // // #!if IS_DEV
-        // if (config.debugSpeeds !== undefined) {
-        //     const SPEEDS = config.debugSpeeds;
-        //     if (SPEEDS.slow != null && typeof (SPEEDS.slow) === "number") {
-        //         this._debugSpeeds.slow = SPEEDS.slow;
-        //     }
-        //     if (SPEEDS.fast != null && typeof (SPEEDS.fast) === "number") {
-        //         this._debugSpeeds.fast = SPEEDS.fast;
-        //     }
-        // }
-        // #!endif
+        this.stageFactory.registerClasses(classDefs);
     }
+
+    onWebGLAlert(lang) {
+        var URL: string = "../sgl-client-common/common/lang/" + lang + "/OopsWebGLMessage.jpg",
+            image = document.createElement("IMG") as HTMLImageElement;
+        image.src = URL;
+        image.className = "webGLAlert";
+
+        document.body.appendChild(image);
+    }
+
+    /**
+     * Attach event listeneres
+     * @param {Object} canvas Canvas Element
+     */
+    initializeEventListeners(canvas) {
+        
+    }
+
+    /**
+     * Handle hiding canvas and displaying rotatte to landscape image on mobile devises
+     * @param {Object} event browser Orientation Event
+     */
+    handleOrientationChangeEvent(event?) {
+        //this.orientationHandler.handleOrientationChange(event);
+    }
+
 }
