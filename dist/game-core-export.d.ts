@@ -6,7 +6,6 @@ import { Engine } from "./engine/Engine";
 export declare const Utils: {
     Device: typeof Device;
     Logger: typeof Logger;
-    Misc: any;
 };
 export { Engine };
 export { GameCore };

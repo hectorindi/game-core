@@ -143,7 +143,7 @@ export class Developer {
         if (command.length < 3) {
             Utils.Logger.log("get syntax: get objectId property");
         } else {
-            object = Engine.stageManager.getObjectById(command[1]);
+            object = Engine.getInstance().stageManager.getObjectById(command[1]);
             if (object === null) {
                 Utils.Logger.log("unable to locate object with id: " + command[1]);
             } else {
@@ -167,7 +167,7 @@ export class Developer {
         if (command.length < 4) {
             Utils.Logger.log("set syntax: set objectId property value");
         } else {
-            object = Engine.stageManager.getObjectById(command[1]);
+            object = Engine.getInstance().stageManager.getObjectById(command[1]);
             if (object === null) {
                 Utils.Logger.log("unable to locate object with id: " + command[1]);
             } else {
@@ -192,7 +192,7 @@ export class Developer {
         if (command.length < 2) {
             Utils.Logger.log("print syntax: print objectId");
         } else {
-            object = Engine.stageManager.getObjectById(command[1]);
+            object = Engine.getInstance().stageManager.getObjectById(command[1]);
             if (object === null) {
                 Utils.Logger.log("unable to locate object with id: " + command[1]);
             } else {

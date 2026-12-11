@@ -37,7 +37,7 @@ export class Content {
     
     private _elapsed = 0;
     private properties = {};
-    private defaultLoad = "preload";
+    public defaultLoad = "preload";
     private _debugDisplay = false;
     private _layoutPreference = "right";
     private _deviceType = "desktop";
@@ -48,11 +48,15 @@ export class Content {
     private _displayCoins;
     private preLoadDelay;
     private preload;
-    private mainload;
+    private _mainload;
     private contentVersion;
     private _displayOptions;
 
     private fillWindow:boolean = false;
+
+     get mainload() {
+        return this._mainload;
+    }
 
     get FULLSCREEN_MODE_FIT_WIDTH() {
         return "fit-width";
@@ -149,7 +153,7 @@ export class Content {
             this.preload = config.preload;
         }
         if (config.mainload !== undefined) {
-            this.mainload = config.mainload;
+            this._mainload = config.mainload;
         }
         if (config.debugDisplay !== undefined) {
             this._debugDisplay = config.debugDisplay;

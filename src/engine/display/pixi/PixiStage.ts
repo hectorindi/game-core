@@ -24,8 +24,8 @@ export class PixiStage extends PixiDisplayObject {
     }
 
     stageInitialize() {
-        this.width = Engine.content.viewportWidth;
-        this.height = Engine.content.viewportHeight;
+        this.width = Engine.getInstance().content.viewportWidth;
+        this.height = Engine.getInstance().content.viewportHeight;
 
         Engine.getInstance().addEventHandler("resize", this as unknown as EventHandler);
         Engine.getInstance().addEventHandler("update", this as unknown as EventHandler);

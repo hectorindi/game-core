@@ -1,3 +1,9 @@
+/*
+Copyright (C) 2026 Company iGaming - All Rights Reserved.
+Unauthorized copying of this file, and/or onward distribution via any medium is strictly prohibited.
+Proprietary and confidential
+*/
+import { Engine } from './engine/Engine';
 import { LoadManager } from './engine/load/LoadManager';
 import { WebEngine } from './engine/WebEngine';
 import { Utils } from './game-core-export';
@@ -63,7 +69,7 @@ class GameCore {
             return;
         }
         if (typeof config === "string") {
-            config = Utils.Misc.substitute(config, urlVariables);
+            //config = Utils.Misc.substitute(config, urlVariables);
             // use loadmanager to load config file
             this.loadManager.loadConfig(config, (configJSON) => {
                 if (configJSON.logging !== undefined) {
@@ -119,12 +125,12 @@ class GameCore {
         // #!endif
         this.engine.initialize(config, classDefs, canvas, urlVariables, this.loadManager)
             .then(() => {
-            // this.initializeRules(this.engine.content.getProperty("rules"), () => {
-            //     Core.CheckLanguage();
-            //     Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
-            // });
+            this.initializeRules(Engine.getInstance().content.getProperty("rules"), () => {
+                Core.CheckLanguage();
+                Engine.loadFromJSONObject(Engine.getInstance().content[Engine.getInstance().content.defaultLoad], oncomplete);
+            });
         })
-            .catch((error) => Utils.Logger.error("failed to create Engine"));
+            .catch((error) => Utils.Logger.error("failed to create Engine" + error));
     }
     CheckLanguage() {
         // const CONTENT = this.engine.content;

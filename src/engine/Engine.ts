@@ -9,6 +9,7 @@ import { VersionManager } from "./version/VersionManager";
 
 import Stats from "stats.js";
 import { PixiVideoDriver } from "./video/pixi/PixiVideoDriver";
+import { LoadManager } from "./load/LoadManager";
 const DEFAULT_DEBUG_SPEEDS = Object.freeze({
     normal: 1,
     fast: 3,
@@ -17,22 +18,23 @@ const DEFAULT_DEBUG_SPEEDS = Object.freeze({
 export class Engine extends EventDispatcher {
 
     private static _instance: Engine;
+    
     private useWindowDotLocation: boolean;
     private _paused: boolean;
     private minFPS: number;
     private contentVersion: string = '';
     
-    public static assetManager: AssetManager;
-    public static videoDriver: any;
+    public assetManager: AssetManager;
+    public videoDriver: PixiVideoDriver;
 
     public stageFactory: StageFactory;
     public versionManager: VersionManager;
     
-    public static stageManager: StageManager;
-    public static isDeveloper: boolean = false;
-    public static _eventFunctionCalls: number;
-    public static orientationHandler;
-    public static content: Content = null;
+    public stageManager: StageManager;
+    public isDeveloper: boolean = false;
+    public _eventFunctionCalls: number;
+    public orientationHandler;
+    public content: Content = null;
 
     private audioStore: boolean = false;
     private gameInnerHeight: number;
@@ -44,7 +46,7 @@ export class Engine extends EventDispatcher {
     private _objectCount: number;
     private _maxObjects: number;
 
-    public static loadManager;
+    public static loadManager: LoadManager;
     private _stats: Stats;
     private objectsPanel;
     private eventsPanel;
@@ -63,7 +65,7 @@ export class Engine extends EventDispatcher {
         this._paused = false;
         this.minFPS = 5;
         this.contentVersion = "";
-        Engine.stageManager = null;
+        this.stageManager = null;
         this.stageFactory = null;
         this.audioStore = null;
         this.gameInnerHeight = 300;
@@ -87,6 +89,14 @@ export class Engine extends EventDispatcher {
         }
         return this._instance;
     }
+    
+    public static loadFromJSONObject(JSONObject, onComplete) {
+        this.loadManager.loadFromJSONObject(JSONObject, onComplete);
+    }
+
+    public static schedule(event) {
+        this.schedule(event);
+    }
 
     /**
      * Initialize engine using properties set in the Config JSON and creates instanses for
@@ -101,19 +111,18 @@ export class Engine extends EventDispatcher {
      * @returns {Boolean} True if engine was successfully created
      */
     async initialize(config, classDefs, canvas, urlVariables, loadManager) {
-        //this.initializeContent(config, urlVariables);
-
-        Engine.videoDriver = new PixiVideoDriver();
-        var isWebGL = Engine.videoDriver.initialize(
-            Engine.content.landscapeViewportWidth,
-            Engine.content.landscapeViewportHeight,
-            (Engine.content.clearColour),
-            Engine.content.renderOptions
+        this.initializeContent(config, urlVariables);
+        this.videoDriver = new PixiVideoDriver();
+        var isWebGL = this.videoDriver.initialize(
+            this.content.landscapeViewportWidth,
+            this.content.landscapeViewportHeight,
+            (this.content.clearColour),
+            this.content.renderOptions
         );
 
-        if (Engine.content.isDeveloper()) {
+        if (this.content.isDeveloper()) {
             new Developer();
-            Engine.isDeveloper = true;
+            this.isDeveloper = true;
             this._stats = Stats();
             this.objectsPanel = this._stats.addPanel(new Stats.Panel("Obj", "#0ff", "#002"));
             this.eventsPanel = this._stats.addPanel(new Stats.Panel("Events", "#0f0", "#020"));
@@ -129,19 +138,36 @@ export class Engine extends EventDispatcher {
             return Promise.reject();
         }
 
-        this.initializeEventListeners(Engine.videoDriver.canvas);
+        this.initializeEventListeners(this.videoDriver.canvas);
 
-        Engine.assetManager = new AssetManager();
+        this.assetManager = new AssetManager();
         this.filterPool = new FilterPool();
 
         Engine.loadManager = loadManager;
 
-        Engine.stageManager = new StageManager();
+        this.stageManager = new StageManager();
 
         this.stageFactory = new StageFactory();
-        this.stageFactory.initialize(Engine.stageManager);
+        this.stageFactory.initialize(this.stageManager);
 
         this.stageFactory.registerClasses(classDefs);
+    }
+
+    /**
+     * Creates an instance of [Content]{@link module.Titan.Content} to convert and store properties in the Config JSON
+     * @param {JSON} config Config JSON
+     */
+    initializeContent(config, urlVariables) {
+        this.content = new Content();
+        this.content.parse(config);
+        this.content.setProperty("urlVariables", urlVariables);
+
+        // Override wsURL property using URL param if set.
+        const WS_OVERRIDE = urlVariables.rgs_url;
+        if (typeof WS_OVERRIDE === "string" && WS_OVERRIDE.length > 0)
+        {
+            this.content.setProperty("wsURL", WS_OVERRIDE);
+        }
     }
 
     onWebGLAlert(lang) {

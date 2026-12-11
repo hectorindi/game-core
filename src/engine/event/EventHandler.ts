@@ -85,7 +85,7 @@ export class EventHandler {
             if (listener.type === event.type) {
                 if (listener.func !== undefined) {
                     listener.func.call(this, event);
-                    Engine._eventFunctionCalls += 1;
+                    Engine.getInstance()._eventFunctionCalls += 1;
                     if (this._eventListeners === null) {
                         break;
                     }

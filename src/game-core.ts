@@ -82,7 +82,7 @@ class GameCore {
         }
 
         if (typeof config === "string") {
-            config = Utils.Misc.substitute(config, urlVariables);
+            //config = Utils.Misc.substitute(config, urlVariables);
             // use loadmanager to load config file
             this.loadManager.loadConfig(config, (configJSON) => {
                 if (configJSON.logging !== undefined) {
@@ -144,12 +144,12 @@ class GameCore {
 
         this.engine.initialize(config, classDefs, canvas, urlVariables, this.loadManager)
             .then(() => {
-                // this.initializeRules(this.engine.content.getProperty("rules"), () => {
-                //     Core.CheckLanguage();
-                //     Core.engine.loadFromJSONObject(Core.engine.content[Core.engine.content.defaultLoad], oncomplete);
-                // });
+                this.initializeRules(Engine.getInstance().content.getProperty("rules"), () => {
+                    Core.CheckLanguage();
+                    Engine.loadFromJSONObject(Engine.getInstance().content[Engine.getInstance().content.defaultLoad], oncomplete);
+                });
             })
-            .catch((error) => Utils.Logger.error("failed to create Engine"));
+            .catch((error) => Utils.Logger.error("failed to create Engine"+error));
     }
 
     CheckLanguage() {

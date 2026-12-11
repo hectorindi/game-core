@@ -233,7 +233,7 @@ export class StageFactory {
 
                 inherited.push(inheritedComponent);
                 current = inheritedComponent;
-                if (Engine.isDeveloper) {
+                if (Engine.getInstance().isDeveloper) {
                     object._components.push(inheritedComponent);
                 }
             }
@@ -244,7 +244,7 @@ export class StageFactory {
         }
 
         this.format(object, component);
-        if (Engine.isDeveloper) {
+        if (Engine.getInstance().isDeveloper) {
             object._components.push(component);
         }
     }
@@ -286,7 +286,7 @@ export class StageFactory {
                             object.addToGroup(currentChild.group, child);
                         }
                         this.format(child, currentChild);
-                        if (Engine.isDeveloper) {
+                        if (Engine.getInstance().isDeveloper) {
                             child._JSONFormatObject = currentChild;
                         }
                     }
@@ -301,9 +301,9 @@ export class StageFactory {
         if (desc.layouts !== undefined && desc.layouts === true) {
             const LAYOUT_INFO =
             {
-                orientation: Engine.orientationHandler.orientator.currentOrientation,
-                preference: Engine.content.layoutPreference,
-                deviceType: Engine.content.deviceType
+                orientation: Engine.getInstance().orientationHandler.orientator.currentOrientation,
+                preference: Engine.getInstance().content.layoutPreference,
+                deviceType: Engine.getInstance().content.deviceType
             }
 
             layoutDesc = this.getComponentFromLayout(object, LAYOUT_INFO);
